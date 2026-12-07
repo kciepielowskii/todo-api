@@ -8,6 +8,7 @@ REST API do zarządzania zadaniami, napisane w Spring Boot.
 - PostgreSQL
 - Lombok
 - springdoc-openapi (Swagger UI)
+- JUnit 5, Mockito, AssertJ (testy)
 
 ## Uruchomienie
 1. Uruchom PostgreSQL i utwórz bazę danych.
@@ -65,8 +66,19 @@ Wszystkie błędy zwracane są w jednolitym formacie:
 - `400` – błędne dane (walidacja lub nieprawidłowy format JSON)
 - `404` – nie znaleziono zadania lub użytkownika
 
+## Testy
+Uruchomienie wszystkich testów:
+```bash
+./mvnw test
+```
+
+Projekt zawiera testy jednostkowe warstwy serwisowej (`TaskService`), które działają
+bez bazy danych – repozytoria są zastąpione mockami (Mockito).
+
+> Test `TodoApiApplicationTests` uruchamia pełny kontekst Springa i wymaga działającej bazy PostgreSQL.
+
 ## Plany rozwoju
 - [x] Dokumentacja API (Swagger)
-- [ ] Testy jednostkowe i integracyjne
+- [x] Testy jednostkowe i integracyjne
 - [ ] Logowanie użytkowników (Spring Security + JWT)
 - [ ] Docker

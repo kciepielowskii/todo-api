@@ -82,14 +82,29 @@ W Swagger UI możesz przeglądać wszystkie endpointy i wysyłać zapytania bezp
 Wszystkie błędy zwracane są w jednolitym formacie:
 ```json
 {
-  "status": 400,
-  "message": "title: Tytuł jest wymagany.",
-  "timeStamp": "2026-12-06T12:00:00"
+  "status": 404,
+  "message": "Nie znaleziono zadania o id: 999",
+  "timestamp": "2026-12-10T12:00:00"
 }
 ```
 
-- `400` – błędne dane (walidacja lub nieprawidłowy format JSON)
-- `404` – nie znaleziono zadania lub użytkownika
+Przy błędach walidacji odpowiedź zawiera dodatkowo pole `errors` z komunikatem dla każdego pola:
+```json
+{
+  "status": 400,
+  "message": "Błąd walidacji danych.",
+  "errors": {
+    "title": "Tytuł jest wymagany.",
+    "priority": "Proszę zaznaczyć priorytet."
+  },
+  "timestamp": "2026-12-10T12:00:00"
+}
+```
+
+- `400` – błędne dane (walidacja, nieprawidłowy format JSON lub parametru w adresie)
+- `404` – nie znaleziono zadania, użytkownika lub adresu
+- `405` – metoda HTTP nieobsługiwana dla danego adresu
+- `500` – nieoczekiwany błąd serwera (szczegóły trafiają do logów aplikacji)
 
 ## Testy
 Uruchomienie wszystkich testów:
@@ -107,8 +122,8 @@ bez bazy danych – repozytoria są zastąpione mockami (Mockito).
 - [x] Dokumentacja API (Swagger)
 - [x] Testy jednostkowe
 - [x] Docker Compose dla bazy danych
+- [x] Spójna obsługa wszystkich błędów (własne wyjątki, błąd 500)
 - [ ] Testy integracyjne
-- [ ] Spójna obsługa wszystkich błędów (własne wyjątki, błąd 500)
 - [ ] Migracje bazy danych (Flyway)
 - [ ] Paginacja i filtrowanie zadań
 - [ ] Endpointy do zarządzania użytkownikami

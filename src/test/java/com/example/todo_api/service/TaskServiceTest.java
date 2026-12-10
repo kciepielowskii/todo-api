@@ -8,7 +8,7 @@ import com.example.todo_api.entity.Task;
 import com.example.todo_api.entity.User;
 import com.example.todo_api.repository.TaskRepository;
 import com.example.todo_api.repository.UserRepository;
-import jakarta.persistence.EntityNotFoundException;
+import com.example.todo_api.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -58,7 +58,7 @@ class TaskServiceTest {
         when(taskRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
         // when & then
-        EntityNotFoundException e = assertThrows(EntityNotFoundException.class,
+        ResourceNotFoundException e = assertThrows(ResourceNotFoundException.class,
                 () -> taskService.getTaskById(nonExistentId));
         assertThat(e.getMessage()).isEqualTo("Nie znaleziono zadania o id: 999");
     }
@@ -83,7 +83,7 @@ class TaskServiceTest {
         when(taskRepository.findById(nonExistentId)).thenReturn(Optional.empty());
 
         // when & then
-        EntityNotFoundException e = assertThrows(EntityNotFoundException.class,
+        ResourceNotFoundException e = assertThrows(ResourceNotFoundException.class,
                 () -> taskService.deleteTaskById(nonExistentId));
         assertThat(e.getMessage()).isEqualTo("Nie znaleziono zadania o id: 999");
         verify(taskRepository, never()).delete(any());
@@ -155,7 +155,7 @@ class TaskServiceTest {
                 nonExistentId);
 
         // when & then
-        EntityNotFoundException e = assertThrows(EntityNotFoundException.class,
+        ResourceNotFoundException e = assertThrows(ResourceNotFoundException.class,
                 () -> taskService.createTask(createTaskRequest));
         assertThat(e.getMessage()).isEqualTo("Nie znaleziono użytkownika o id: 999");
         verify(taskRepository, never()).save(any());
@@ -195,7 +195,7 @@ class TaskServiceTest {
                 true);
 
         // when & then
-        EntityNotFoundException e = assertThrows(EntityNotFoundException.class,
+        ResourceNotFoundException e = assertThrows(ResourceNotFoundException.class,
                 () -> taskService.updateTask(nonExistentId, updateTaskRequest));
         assertThat(e.getMessage()).isEqualTo("Nie znaleziono zadania o id: 999");
         verify(taskRepository, never()).save(any());

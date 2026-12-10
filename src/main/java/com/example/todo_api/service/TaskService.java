@@ -7,7 +7,7 @@ import com.example.todo_api.entity.Task;
 import com.example.todo_api.entity.User;
 import com.example.todo_api.repository.TaskRepository;
 import com.example.todo_api.repository.UserRepository;
-import jakarta.persistence.EntityNotFoundException;
+import com.example.todo_api.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,7 +41,7 @@ public class TaskService {
     @Transactional
     public TaskResponse createTask(CreateTaskRequest createTaskRequest) {
         User user = userRepository.findById(createTaskRequest.createdById())
-                .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono użytkownika o id: " + createTaskRequest.createdById()));
+                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono użytkownika o id: " + createTaskRequest.createdById()));
         Task task = new Task();
         task.setTitle(createTaskRequest.title());
         task.setDescription(createTaskRequest.description());
@@ -62,6 +62,6 @@ public class TaskService {
 
     private Task findTaskOrThrow(Long id) {
         return taskRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono zadania o id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono zadania o id: " + id));
     }
 }

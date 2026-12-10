@@ -166,8 +166,6 @@ class TaskServiceTest {
         // given
         Task task = buildTask(50L, "Zrobić zakupy", Priority.LOW);
         when(taskRepository.findById(50L)).thenReturn(Optional.of(task));
-        when(taskRepository.save(any(Task.class))).thenAnswer(
-                invocation -> invocation.getArgument(0));
         UpdateTaskRequest updateTaskRequest = new UpdateTaskRequest(
                 "Zrobić zakupy dzisiaj",
                 "Biedronka",

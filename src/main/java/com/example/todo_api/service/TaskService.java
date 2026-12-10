@@ -10,11 +10,13 @@ import com.example.todo_api.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class TaskService {
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
@@ -30,11 +32,13 @@ public class TaskService {
         return TaskResponse.from(task);
     }
 
+    @Transactional
     public void deleteTaskById(Long id) {
         Task task = findTaskOrThrow(id);
         taskRepository.delete(task);
     }
 
+    @Transactional
     public TaskResponse createTask(CreateTaskRequest createTaskRequest) {
         User user = userRepository.findById(createTaskRequest.createdById())
                 .orElseThrow(() -> new EntityNotFoundException("Nie znaleziono użytkownika o id: " + createTaskRequest.createdById()));
@@ -43,18 +47,17 @@ public class TaskService {
         task.setDescription(createTaskRequest.description());
         task.setPriority(createTaskRequest.priority());
         task.setCreatedBy(user);
-        Task saved = taskRepository.save(task);
-        return TaskResponse.from(saved);
+        return TaskResponse.from(taskRepository.save(task));
     }
 
+    @Transactional
     public TaskResponse updateTask(Long id, UpdateTaskRequest updateTaskRequest) {
         Task task = findTaskOrThrow(id);
         task.setTitle(updateTaskRequest.title());
         task.setDescription(updateTaskRequest.description());
         task.setPriority(updateTaskRequest.priority());
         task.setCompleted(updateTaskRequest.completed());
-        Task saved = taskRepository.save(task);
-        return TaskResponse.from(saved);
+        return TaskResponse.from(task);
     }
 
     private Task findTaskOrThrow(Long id) {

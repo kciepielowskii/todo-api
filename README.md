@@ -5,16 +5,41 @@ REST API do zarządzania zadaniami, napisane w Spring Boot.
 ## Technologie
 - Java 21
 - Spring Boot 4 (Web, Data JPA, Validation)
-- PostgreSQL
+- PostgreSQL 16 (Docker Compose)
 - Lombok
 - springdoc-openapi (Swagger UI)
 - JUnit 5, Mockito, AssertJ (testy)
 
 ## Uruchomienie
-1. Uruchom PostgreSQL i utwórz bazę danych.
-2. Uzupełnij dane połączenia w `src/main/resources/application.properties`.
-3. Uruchom aplikację: `./mvnw spring-boot:run`
-4. API będzie dostępne pod adresem `http://localhost:8080/api/tasks`.
+
+### Wymagania
+- Java 21
+- Docker (np. Docker Desktop)
+
+### Kroki
+1. Uruchom bazę danych:
+   ```bash
+   docker compose up -d
+   ```
+   PostgreSQL wystartuje w kontenerze `todo-db` na porcie `5433`.
+2. Uruchom aplikację:
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+3. API będzie dostępne pod adresem `http://localhost:8080/api/tasks`.
+
+Zatrzymanie bazy (dane zostają zachowane):
+```bash
+docker compose stop
+```
+
+> **Uwaga:** API nie ma jeszcze endpointu do tworzenia użytkowników. Przed utworzeniem
+> pierwszego zadania dodaj użytkownika ręcznie (po pierwszym uruchomieniu aplikacji,
+> gdy tabele już istnieją):
+> ```bash
+> docker exec -it todo-db psql -U todo -d todo_db -c \
+>   "INSERT INTO users (first_name, last_name, email, created_at, updated_at) VALUES ('Jan', 'Nowak', 'jan@example.com', now(), now());"
+> ```
 
 ## Dokumentacja API
 Po uruchomieniu aplikacji dokumentacja jest dostępna pod adresami:
@@ -75,10 +100,17 @@ Uruchomienie wszystkich testów:
 Projekt zawiera testy jednostkowe warstwy serwisowej (`TaskService`), które działają
 bez bazy danych – repozytoria są zastąpione mockami (Mockito).
 
-> Test `TodoApiApplicationTests` uruchamia pełny kontekst Springa i wymaga działającej bazy PostgreSQL.
+> Test `TodoApiApplicationTests` uruchamia pełny kontekst Springa i wymaga działającej
+> bazy danych (`docker compose up -d`).
 
 ## Plany rozwoju
 - [x] Dokumentacja API (Swagger)
-- [x] Testy jednostkowe i integracyjne
+- [x] Testy jednostkowe
+- [x] Docker Compose dla bazy danych
+- [ ] Testy integracyjne
+- [ ] Spójna obsługa wszystkich błędów (własne wyjątki, błąd 500)
+- [ ] Migracje bazy danych (Flyway)
+- [ ] Paginacja i filtrowanie zadań
+- [ ] Endpointy do zarządzania użytkownikami
 - [ ] Logowanie użytkowników (Spring Security + JWT)
-- [ ] Docker
+- [ ] Dockerfile dla aplikacji

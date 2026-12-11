@@ -57,6 +57,7 @@ public class TaskService {
         task.setDescription(updateTaskRequest.description());
         task.setPriority(updateTaskRequest.priority());
         task.setCompleted(updateTaskRequest.completed());
+        taskRepository.flush();
         return TaskResponse.from(task);
     }
 

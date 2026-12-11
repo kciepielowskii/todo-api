@@ -103,8 +103,13 @@ Przy błędach walidacji odpowiedź zawiera dodatkowo pole `errors` z komunikate
 
 - `400` – błędne dane (walidacja, nieprawidłowy format JSON lub parametru w adresie)
 - `404` – nie znaleziono zadania, użytkownika lub adresu
-- `405` – metoda HTTP nieobsługiwana dla danego adresu
+- `405` – metoda HTTP nieobsługiwana dla danego adresu (dozwolone metody w nagłówku `Allow`)
+- `406` – odpowiedź nie może zostać zwrócona w formacie żądanym w nagłówku `Accept`
+- `415` – nieobsługiwany format danych w żądaniu (wymagany `Content-Type: application/json`)
 - `500` – nieoczekiwany błąd serwera (szczegóły trafiają do logów aplikacji)
+
+Komunikaty dla błędów zgłaszanych przez Spring MVC (405, 406, 415, nieprawidłowy JSON,
+nieznany adres) znajdują się w pliku `src/main/resources/messages.properties`.
 
 ## Testy
 Uruchomienie wszystkich testów:

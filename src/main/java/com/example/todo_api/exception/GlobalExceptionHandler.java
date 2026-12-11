@@ -25,10 +25,19 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
+    private static final String SERVER_ERROR_MESSAGE = "Wystąpił nieoczekiwany błąd serwera.";
+
     @ExceptionHandler(ResourceNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleNotFound(ResourceNotFoundException e) {
         return ErrorResponse.of(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+        String message = "Nieprawidłowa wartość parametru '" + e.getName() + "': " + e.getValue();
+        return ErrorResponse.of(HttpStatus.BAD_REQUEST, message);
     }
 
     @Override
@@ -50,29 +59,38 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .body(body);
     }
 
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handleTypeMismatch(MethodArgumentTypeMismatchException e) {
-        String message = "Nieprawidłowa wartość parametru '" + e.getName() + "': " + e.getValue();
-        return ErrorResponse.of(HttpStatus.BAD_REQUEST, message);
+    @Override
+    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body,
+                                                             HttpHeaders headers,
+                                                             HttpStatusCode statusCode,
+                                                             WebRequest request) {
+        if (statusCode.is5xxServerError()) {
+            log.error("Błąd serwera {} dla {}", statusCode.value(), request.getDescription(false), ex);
+        }
+        return super.handleExceptionInternal(ex, body, headers, statusCode, request);
+    }
+
+    @Override
+    protected ResponseEntity<Object> createResponseEntity(Object body, HttpHeaders headers,
+                                                          HttpStatusCode statusCode, WebRequest request) {
+        String message;
+        if (statusCode.is5xxServerError()) {
+            message = SERVER_ERROR_MESSAGE;
+        } else if (body instanceof ProblemDetail pd && pd.getDetail() != null) {
+            message = pd.getDetail();
+        } else {
+            message = "Nieprawidłowe żądanie.";
+        }
+
+        return ResponseEntity.status(statusCode)
+                .headers(headers)
+                .body(new ErrorResponse(statusCode.value(), message, null, LocalDateTime.now()));
     }
 
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ErrorResponse handleUnexpected(Exception e) {
         log.error("Nieoczekiwany błąd", e);
-        return ErrorResponse.of(HttpStatus.INTERNAL_SERVER_ERROR, "Wystąpił nieoczekiwany błąd serwera.");
-    }
-
-    @Override
-    protected ResponseEntity<Object> createResponseEntity(Object body, HttpHeaders headers,
-                                                          HttpStatusCode statusCode, WebRequest request) {
-        String message = (body instanceof ProblemDetail pd && pd.getDetail() != null)
-                ? pd.getDetail()
-                : "Nieprawidłowe żądanie.";
-
-        return ResponseEntity.status(statusCode)
-                .headers(headers)
-                .body(new ErrorResponse(statusCode.value(), message, null, LocalDateTime.now()));
+        return ErrorResponse.of(HttpStatus.INTERNAL_SERVER_ERROR, SERVER_ERROR_MESSAGE);
     }
 }

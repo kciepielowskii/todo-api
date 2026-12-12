@@ -1,6 +1,7 @@
 package com.example.todo_api.exception;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -38,6 +39,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ErrorResponse handleTypeMismatch(MethodArgumentTypeMismatchException e) {
         String message = "Nieprawidłowa wartość parametru '" + e.getName() + "': " + e.getValue();
         return ErrorResponse.of(HttpStatus.BAD_REQUEST, message);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleDataIntegrity(DataIntegrityViolationException e) {
+        log.warn("Naruszenie integralności danych", e);
+        return ErrorResponse.of(HttpStatus.CONFLICT, "Operacja narusza spójność danych.");
     }
 
     @Override

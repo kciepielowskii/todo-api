@@ -105,6 +105,7 @@ Przy błędach walidacji odpowiedź zawiera dodatkowo pole `errors` z komunikate
 - `404` – nie znaleziono zadania, użytkownika lub adresu
 - `405` – metoda HTTP nieobsługiwana dla danego adresu (dozwolone metody w nagłówku `Allow`)
 - `406` – odpowiedź nie może zostać zwrócona w formacie żądanym w nagłówku `Accept`
+- `409` – operacja narusza spójność danych (np. duplikat unikalnej wartości)
 - `415` – nieobsługiwany format danych w żądaniu (wymagany `Content-Type: application/json`)
 - `500` – nieoczekiwany błąd serwera (szczegóły trafiają do logów aplikacji)
 

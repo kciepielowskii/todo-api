@@ -5,14 +5,20 @@ import com.example.todo_api.service.TaskService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -65,5 +71,37 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.message").value("Nieobsługiwany format danych. Wyślij dane jako JSON."));
 
         verifyNoInteractions(taskService);
+    }
+
+    @Test
+    void updateTask_whenMethodIsPatch_returns405WithAllowHeader() throws Exception {
+        // when & then
+        mockMvc.perform(patch("/api/tasks/1"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(header().string("Allow", containsString("PUT")))
+                .andExpect(jsonPath("$.status").value(405))
+                .andExpect(jsonPath("$.message").value("Ta metoda HTTP nie jest obsługiwana dla tego adresu."));
+
+        verifyNoInteractions(taskService);
+    }
+
+    @Test
+    void createTask_whenDataIntegrityViolated_returns409WithoutSqlDetails() throws Exception {
+        // given
+        when(taskService.createTask(any()))
+                .thenThrow(new DataIntegrityViolationException("duplicate key value violates unique constraint"));
+
+        String body = """
+            {"title": "Zakupy", "priority": "LOW", "createdById": 1}
+            """;
+
+        // when & then
+        mockMvc.perform(post("/api/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").value("Operacja narusza spójność danych."))
+                .andExpect(jsonPath("$.message").value(not(containsString("constraint"))));
     }
 }
